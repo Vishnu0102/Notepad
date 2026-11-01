@@ -1,1 +1,22 @@
 
+Build and verify all four environments: create a venv, run pip install -e". [dev]", and pytest tests/ -v in each repo. Save the passing output (30+30+35+ 33; System 2 shows 28 passed, 2 skipped until Task 3). Document any environment failure you hit and fix.
+
+☐ Run the agentic loop: python -m claims_intake.run-all. Capture summary.md and one trace from runs/<timestamp>/ Confirm each claim routes or escalates, and the trace shows stop_reason continuing on tool_use and stopping on end_turn.
+
+☐ Run the context strategy: python -m retail_context.run--all. Capture from runs/<run_id>/: budget.json (250% reduction), eval.jsonl, and eval control.jsonl. Note which question regresses in the control. Then re-run pytest tests/-v and save that log as System 2's test evidence (30 passed).
+
+Validate the Claude Code config: python-m ecommerce_team_config. (expect OK). Capture the output and the claude/ structure glob frontmatter in the
+
+Validate the Claude Code config: python-ecommerce_team_config. (expect OK). Capture the output and the claude/ structure-glob frontmatter in the rules, the /review command, and the skill's context: fork and allowed-tools lines.
+
+Run the orchestrator. First seed the warm tier once:
+
+python-c "import json; from pathlib import Path; from shift monitor.warm. import WarmStore; w-WarmStore(Path('data/warm.sqlite')); w.initialize(); w.insert_many(json.load(open('fixtures/defects.json')))" . Then run
+
+python-m shift monitor run-shift-shift C--warm-db data/warm.sqlite-since 2026-04-01T00:00:00Z recorded-response fixtures/recorded_responses/shift_C_2026-04-30.json
+
+Capture the shift output, the byte size of data/hot_state.json, and the defects returned vs the warm-tier total (expect 17 of 40).
+
+Organize evidence into one folder per system, each with its test log and key artifact(s).
+
+Complete the brief: copy reflection-brief-template.md and answer every prompt, citing at least one of your own run artifacts per answer. Uncited answers do not meet the standard.
