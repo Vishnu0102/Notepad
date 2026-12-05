@@ -1095,7 +1095,97 @@ Clear README with setup and usage instructions
 
 Congratulations on completing the Multi-Agent Code Review System project!
 
+Use this project rubric to understand and assess the project criteria.
 
+System Configuration
+Criteria	Submission Requirements
+Setup environment variables and manage authentication securely
+
+The project reads sensitive credentials (API keys, GitHub tokens) from environment variables (process.env) and does not contain hardcoded secrets in the source code.
+The application validates the presence of required environment variables (e.g., GITHUB_TOKEN, ANTHROPIC_API_KEY or AWS credentials) on startup in src/main.ts or src/config/env.ts.
+Configure MCP servers to enable external tool integration
+
+The src/config/mcp.config.ts file exports configurations for both the GitHub MCP server and ESLint MCP server.
+Each configuration includes:
+The transport type (stdio)\n\n• The correct command (npx)
+The appropriate arguments (e.g., -y, @modelcontextprotocol/server-github for GitHub)
+Required environment variables (e.g., GITHUB_PERSONAL_ACCESS_TOKEN mapped from GITHUB_TOKEN)
+Subagent Implementation
+Criteria	Submission Requirements
+Define specialized subagents with distinct roles and responsibilities
+
+Three distinct agent definitions exist in src/agents/: code-quality-analyzer.ts, test-coverage-analyzer.ts, and refactoring-suggester.ts.
+Each agent is defined using the AgentDefinition type (or equivalent SDK structure) with a clear description field that helps the orchestrator understand when to use it.
+The model property for subagents is set to 'inherit' (or a specific model is justified), and appropriate tools (e.g., file reading, web search) are assigned to the agents that require them.
+The Tools property for the subagents includes Skill tool. This allows the subagents to read from Claude skills library.
+Design specific prompts for each subagent to ensure structured analysis
+
+Prompt templates are created in src/prompts/ for all three subagents.
+The prompts explicitly instruct the agents on their specific focus areas (e.g., the Code Quality prompt mentions security/performance; Test Coverage mentions assertions/gaps).
+The prompts reference the expected output structure or Zod schema requirements to ensure the orchestrator can parse the response.
+Integrate Claude Skills for specialized code analysis
+
+At least one subagent is configured to invoke Claude Skills from the .claude/skills/ directory.
+The skills invoked are appropriate for the agent's analysis tasks (e.g., javascript-best-practices, typescript-patterns, python-code-review, or security-analysis for code quality analysis).
+The agent's prompt or configuration includes instructions on when and how to leverage skills during analysis.
+Orchestrator Logic and Workflow
+Criteria	Submission Requirements
+Implement the main orchestrator to coordinate multi-agent execution
+
+The main orchestrator agent in src/orchestrator.ts implements a class or function that utilizes the Claude Agent SDK's query (or equivalent unstable V2 client) method.
+The orchestrator is configured with the allowedTools derived from the connected MCP servers (GitHub/ESLint).
+The orchestrator is configured with the Task tool, this is an out of the box tool that spawns subagents.
+All three subagents are registered in the agents array of the query configuration.
+The orchestrator prompt (src/prompts/orchestrator.prompt.ts) explicitly instructs the model to fetch PR data and then invoke the subagents.
+Aggregate and validate agent results into a structured report
+
+The orchestrator aggregates findings from the subagents into a single data structure that matches the ReviewReport Zod schema.
+The orchestrator.ts logic uses the outputFormat option with zod-to-json-schema to enforce the final JSON output structure (accept alternative validation schemas, i.e. non-Zod).
+The system handles potential failures gracefully (e.g., if one agent fails, the report is still generated, or a clear error is thrown).
+Production Deliverables
+Criteria	Submission Requirements
+Generate comprehensive review reports in multiple formats
+
+The src/main.ts file successfully invokes the ReportGenerator to create three distinct files in the reports/ directory: report.json, report.md, and report.html.
+
+The generated reports contain data populated from the agents' analysis (e.g., lists of issues, test coverage, refactoring suggestions).
+
+Verify system functionality through testing
+
+Unit tests in tests/ are implemented and pass (npm test exits successfully).
+
+The tests cover at least the Schema validation (ensuring the Zod schemas accept valid data) and basic utility functions.
+
+The submission includes evidence (in code logic or comments) that the system handles the integration test case (fetching a real PR, e.g., octocat/Hello-World).
+
+Implement error handling with retry logic and timeout wrappers
+
+The src/utils/error-handler.ts file is complete with implementations of withRetry and withTimeout functions.
+The retry function implements exponential backoff to handle transient failures.
+The timeout function limits operation duration and prevents hanging requests.
+Error handling utilities are integrated where appropriate (e.g., orchestrator, API calls).
+Implement rate limiting to prevent API throttling
+
+The src/utils/rate-limiter.ts file is complete with working rate limiter implementation.
+The rate limiter tracks requests and tokens in a sliding time window.
+Core methods (acquire, canProceed, pruneOldRecords) are implemented.
+The system respects configured limits for requests per minute, tokens per minute, and concurrent requests.
+Implement CLI entry point with argument validation and error handling
+
+The src/main.ts file parses command-line arguments (owner, repo, PR number) from process.argv
+The application validates that all three arguments are provided and exits with a usage message if any are missing
+The application validates that the PR number is a valid positive integer
+The main.ts instantiates the Orchestrator, calls reviewPullRequest(), and invokes ReportGenerator to save all three report formats
+Error messages are user-friendly and actionable (not raw stack traces or error objects)",
+Code Quality and Best Practices
+Criteria	Submission Requirements
+Write code that is readable, type-safe, and modular
+
+The code uses TypeScript features correctly (interfaces, types) and avoids excessive use of any.
+
+Variable and function names are descriptive and follow standard conventions (camelCase).
+
+The project structure is organized, with clear separation between agents, config, prompts, and main logic.
 
 
 
